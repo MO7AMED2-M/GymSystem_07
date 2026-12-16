@@ -1,5 +1,6 @@
 ﻿@model CreateMemberViewModel
 
+
 @{
     ViewData["Title"] = "Add member";
 }
@@ -11,10 +12,25 @@
     </div>
 </div>
 
-<form asp-action="Create" method="post" class="card-r form-card">
+<form asp-action="Create" method="post" class="card-r form-card" enctype="multipart/form-data">
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
     <div class="form-section">
+
         <h2 class="form-section-title">Personal info</h2>
+        <div class="form-section">
+            <h2 class="form-section-title">Profile photo</h2>
+            <p class="form-section-hint">JPG or PNG, up to 5 MB.</p>
+            <label class="photo-drop">
+                <span class="avatar" id="photo-preview"><i class="bi bi-camera"></i></span>
+                <span>
+                    <strong>Choose a photo</strong>
+                    <small>Click to browse your files</small>
+                </span>
+                <input asp-for="PhotoFile" type="file" accept=".jpg,.jpeg,.png" data-photo-input="#photo-preview" />
+            </label>
+            <span asp-validation-for="PhotoFile" class="field-error"></span>
+        </div>
+
         <p class="form-section-hint">Email and phone must be unique.</p>
         <div class="form-grid">
             <div class="field full">
@@ -79,3 +95,5 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+
+

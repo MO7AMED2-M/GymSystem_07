@@ -64,7 +64,7 @@
                         <tr data-search-item>
                             <td>
                                 <div class="person">
-                                    <img class="avatar" src="~/images/default-avatar.png" alt="" />
+                                    <img class="avatar" src="@Url.Action("Picture", new{id = member.Id} )" alt="" />
                                     <div>
                                         <a class="person-name" asp-action="Details" asp-route-id="@member.Id">@member.Name</a>
                                         <div class="person-meta">@member.Email</div>

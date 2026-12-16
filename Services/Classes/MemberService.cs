@@ -8,15 +8,17 @@ namespace GymSystem_01.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private readonly IGenericRepository<Member> memberRepo;
+        private readonly IMemberRepository memberRepo;
         private readonly IMapper mapper;
         private readonly IGenericRepository<Membership> membershipRepo;
+        private readonly IAttachmentService attachmentService;
 
-        public MemberService(IGenericRepository<Member> memberRepo, IMapper mapper, IGenericRepository<Membership> membershipRepo)
+        public MemberService(IMemberRepository memberRepo, IMapper mapper, IGenericRepository<Membership> membershipRepo, IAttachmentService attachmentService)
         {
             this.memberRepo = memberRepo;
             this.mapper = mapper;
             this.membershipRepo = membershipRepo;
+            this.attachmentService = attachmentService;
         }
 
         public async Task<bool> AddAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
@@ -26,10 +28,21 @@ namespace GymSystem_01.Services.Classes
             if (await memberRepo.AnyAsync(M => M.Phone == createMember.Phone)) 
                 return false;
 
+            using var stream = createMember.PhotoFile.OpenReadStream();
+
+            var photo = await attachmentService.UploadAsync(stream, createMember.PhotoFile.FileName, "MemberPhotos");
+
             var member = mapper.Map<Member>(createMember);
+            member.Photo = photo;
 
             var result = await memberRepo.AddAsync(member, ct) > 0;
+
+            if(result == false)
+            {
+                attachmentService.Delete(member.Photo, "MemberPhotos");
+            }
             return result;
+
         }
 
         public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
@@ -40,7 +53,13 @@ namespace GymSystem_01.Services.Classes
             var flag = await membershipRepo.AnyAsync(M => M.MemberId == id && M.EndDate > DateTime.Now);
             if (flag) return false;
 
-            return await memberRepo.DeleteAsync(member, ct) > 0;
+            var result = await memberRepo.DeleteAsync(member, ct) > 0;
+            if(result && member.Photo is null)
+            {
+                attachmentService.Delete(member.Photo, "MemberPhotos");
+            }
+            return result;
+
             
         }
 
@@ -70,6 +89,11 @@ namespace GymSystem_01.Services.Classes
                 Address = $"{member.Address.BuildingNumber}-{member.Address.street}-{member.Address.Country}"
             };
             return memberVM;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await memberRepo.GetPhotoAsync(memberId, ct);
         }
 
         public async Task<UpdateMemberViewModel> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
