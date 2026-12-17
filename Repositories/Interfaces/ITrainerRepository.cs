@@ -2,7 +2,7 @@
 
 namespace GymSystem_01.Repositories.Interfaces
 {
-    public interface ITrainerRepository
+    public interface ITrainerRepository : IGenericRepository<Trainer>
     {
         Task<IEnumerable<Trainer>> GetAllAsync(CancellationToken ct = default);
         Task<Trainer?> GetTrainerByIdAsync(int id, CancellationToken ct = default);

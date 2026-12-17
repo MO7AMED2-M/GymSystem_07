@@ -9,6 +9,6 @@
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public string Status { get; set; }
-        public int RemainingDays => (int) ((Math.Ceiling((EndDate - DateTime.Now).TotalDays)));
+        public int RemainingDays => Math.Max(0, (int)Math.Ceiling((EndDate - DateTime.Now).TotalDays));
     }
 }

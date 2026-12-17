@@ -64,7 +64,7 @@ namespace GymSystem_01.Repositories.Classes
             }
         }
 
-        public async Task<int> CountAsnync(Expression<Func<TEntity, bool>> exp, CancellationToken ct = default)
+        public async Task<int> CountAsnync(Expression<Func<TEntity, bool>>? exp, CancellationToken ct = default)
         {
             return exp is null ?
                 await dbContext.Set<TEntity>().CountAsync(ct) :

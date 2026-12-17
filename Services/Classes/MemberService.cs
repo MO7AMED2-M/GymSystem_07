@@ -12,13 +12,15 @@ namespace GymSystem_01.Services.Classes
         private readonly IMapper mapper;
         private readonly IGenericRepository<Membership> membershipRepo;
         private readonly IAttachmentService attachmentService;
+        private readonly IPlanRepository planRepo;
 
-        public MemberService(IMemberRepository memberRepo, IMapper mapper, IGenericRepository<Membership> membershipRepo, IAttachmentService attachmentService)
+        public MemberService(IMemberRepository memberRepo, IMapper mapper, IGenericRepository<Membership> membershipRepo, IAttachmentService attachmentService, IPlanRepository planRepo)
         {
             this.memberRepo = memberRepo;
             this.mapper = mapper;
             this.membershipRepo = membershipRepo;
             this.attachmentService = attachmentService;
+            this.planRepo = planRepo;
         }
 
         public async Task<bool> AddAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
@@ -54,7 +56,7 @@ namespace GymSystem_01.Services.Classes
             if (flag) return false;
 
             var result = await memberRepo.DeleteAsync(member, ct) > 0;
-            if(result && member.Photo is null)
+            if(result && member.Photo is not null)
             {
                 attachmentService.Delete(member.Photo, "MemberPhotos");
             }
@@ -76,19 +78,32 @@ namespace GymSystem_01.Services.Classes
         public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default)
         {
             var member = await memberRepo.GetByIdAsync(id, ct);
-            if(member is null) return null;
+            if (member is null) return null;
 
-            var memberVM = new MemberDetailsViewModel
+            var now = DateTime.Now;
+
+            var current = await membershipRepo.GetFirstOrDefault(
+                M => M.MemberId == id && M.StartDate <= now && M.EndDate > now, ct);
+
+            current ??= await membershipRepo.GetFirstOrDefault(
+                M => M.MemberId == id && M.StartDate > now, ct);
+
+            var plan = current is null ? null : await planRepo.GetPlanByIdAsync(current.PlanId, ct);
+
+            return new MemberDetailsViewModel
             {
                 Id = member.Id,
                 Name = member.Name,
                 Email = member.Email,
                 Phone = member.Phone,
                 Gender = member.Gender.ToString(),
-                DateOfBirty = member.DateOfBirty.ToString(),
-                Address = $"{member.Address.BuildingNumber}-{member.Address.street}-{member.Address.Country}"
+                DateOfBirty = member.DateOfBirty.ToString("d MMM yyyy"),
+                Address = $"{member.Address.BuildingNumber}-{member.Address.street}-{member.Address.Country}",
+                PlanName = plan?.Name,
+                MembershipStatus = current?.Status,
+                MembershipStartDate = current?.StartDate.ToString("d MMM yyyy"),
+                MembershipEndDate = current?.EndDate.ToString("d MMM yyyy")
             };
-            return memberVM;
         }
 
         public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)

@@ -19,6 +19,7 @@ namespace GymSystem_01.Profiles
                 .ForMember(D => D.Gender, opt => opt.MapFrom(S => S.Gender.ToString()));
 
             CreateMap<CreateMemberViewModel, Member>()
+                .ForMember(D => D.DateOfBirty, opt => opt.MapFrom(S => S.DateOfBirth))
                 .ForMember(D => D.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,

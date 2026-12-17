@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymSystem_01.Repositories.Classes
 {
-    public class TrainerRepository : ITrainerRepository
+    public class TrainerRepository : GenericRepository<Trainer>, ITrainerRepository
     {
         private readonly GymDbContext context;
 
-        public TrainerRepository(GymDbContext context)
+        public TrainerRepository(GymDbContext context): base (context)
         {
             this.context = context;
         }

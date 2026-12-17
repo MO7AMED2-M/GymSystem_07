@@ -8,26 +8,36 @@ namespace GymSystem_01.Services.Classes
     {
         private readonly IMemberRepository memberRepository;
         private readonly IPlanRepository planRepository;
-        private readonly IMembershipRepository membershipRepository;
+        private readonly ISessionRepository sessionRepository;
         private readonly ITrainerRepository trainerRepository;
+        private readonly IMembershipRepository membershipRepository;
 
         public AnalyticalService(IMemberRepository memberRepository,
                                  IPlanRepository planRepository,
-                                 IMembershipRepository membershipRepository,
-                                 ITrainerRepository trainerRepository)
+                                 ISessionRepository sessionRepository,
+                                 ITrainerRepository trainerRepository,
+                                 IMembershipRepository membershipRepository)
         {
             this.memberRepository = memberRepository;
             this.planRepository = planRepository;
-            this.membershipRepository = membershipRepository;
+            this.sessionRepository = sessionRepository;
             this.trainerRepository = trainerRepository;
+            this.membershipRepository = membershipRepository;
         }
         public async Task<AnalyticalViewModel> GetAnalyticalDataAsync(CancellationToken ct = default)
         {
+            var activePlans = await planRepository.GetAllAsync(P => P.IsActive, ct);
             return new AnalyticalViewModel
             {
-            //    TotalMembers = await membershipRepository.CountAsnync(null,ct),
-            //    TotalTrainers = await trainerRepository.CountAsnync(),
-            //    ActiveMembers = await membershipRepository
+
+                TotalMembers = await memberRepository.CountAsnync(null, ct),
+                TotalTrainers = await trainerRepository.CountAsnync(null, ct),
+                ActiveMembers = await memberRepository.CountAsnync(M => M.MemberSubscription.Any(S => S.StartDate <= DateTime.Now && S.EndDate > DateTime.Now)),
+                UpcomingSessions = await sessionRepository.CountAsnync(S => S.StartDate > DateTime.Now),
+                OngoingSessions = await sessionRepository.CountAsnync(S => S.StartDate <= DateTime.Now && S.EndDate > DateTime.Now),
+                CompletedSessions = await sessionRepository.CountAsnync(S => S.EndDate <= DateTime.Now),
+                ActivePlans = activePlans.Count()
+
             };
         }
     }

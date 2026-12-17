@@ -12,7 +12,7 @@ namespace GymSystem_01.Repositories.Interfaces
         Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default);
         Task<bool> AnyAsync(Expression<Func<TEntity, bool>> exp, CancellationToken ct = default);
         Task<TEntity?> GetFirstOrDefault(Expression<Func<TEntity, bool>> exp, CancellationToken ct = default);
-        Task<int> CountAsnync(Expression<Func<TEntity, bool>> exp, CancellationToken ct = default);
+        Task<int> CountAsnync(Expression<Func<TEntity, bool>>? exp, CancellationToken ct = default);
 
     }
 }

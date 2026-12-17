@@ -19,7 +19,9 @@
 
   <ItemGroup>
     <Folder Include="MemberPhotos\" />
+    <Folder Include="ViewModel\Sessions\" />
     <Folder Include="ViewModel\Trainers\" />
+    <Folder Include="Views\Session\" />
     <Folder Include="Views\Trainer\" />
     <Folder Include="wwwroot\js\js\" />
     <Folder Include="wwwroot\Files\" />

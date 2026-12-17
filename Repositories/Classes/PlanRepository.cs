@@ -7,11 +7,11 @@ using System.Linq.Expressions;
 
 namespace GymSystem_01.Repositories.Classes
 {
-    public class PlanRepository : IPlanRepository
+    public class PlanRepository : GenericRepository<Plan>,IPlanRepository
     {
         private readonly GymDbContext dbContext;
 
-        public PlanRepository(GymDbContext dbContext)
+        public PlanRepository(GymDbContext dbContext) : base (dbContext)
         {
             this.dbContext = dbContext;
         }
